@@ -1,0 +1,38 @@
+.db-orders-hero {
+  padding: 110px 20px 48px;
+  background:
+    linear-gradient(120deg, rgba(12, 9, 7, 0.88), rgba(44, 34, 26, 0.65)),
+    url('https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=1600&q=80')
+      center/cover no-repeat;
+  color: #fffcf7;
+}
+
+.db-orders-shell {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 36px 20px 80px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 28px;
+  align-items: start;
+}
+
+@media (max-width: 1000px) {
+  .db-orders-shell {
+    grid-template-columns: 1fr;
+  }
+}
+
+.db-side-card {
+  border-radius: 26px !important;
+  background: rgba(255, 252, 247, 0.92) !important;
+  border: 1px solid rgba(196, 154, 108, 0.2) !important;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 22px 70px rgba(26, 18, 12, 0.1) !important;
+}
+
+.db-payment-strip {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+}

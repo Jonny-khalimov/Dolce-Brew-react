@@ -1,0 +1,35 @@
+.db-event-card {
+  min-width: 280px;
+  max-width: 320px;
+  border-radius: 28px;
+  overflow: hidden;
+  background: #fffcf7;
+  box-shadow: 0 22px 60px rgba(26, 18, 12, 0.14);
+  flex-shrink: 0;
+  scroll-snap-align: start;
+}
+
+.db-event-card__image {
+  height: 200px;
+  width: 100%;
+  object-fit: cover;
+}
+
+.db-event-card__body {
+  padding: 18px 20px 20px;
+}
+
+.db-event-card__meta {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 14px;
+  color: rgba(44, 34, 26, 0.65);
+  font-size: 0.8rem;
+}
+
+.db-event-card__meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}

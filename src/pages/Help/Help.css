@@ -1,0 +1,32 @@
+.db-help-hero {
+  padding: 110px 20px 40px;
+  background:
+    linear-gradient(125deg, rgba(13, 9, 7, 0.9), rgba(44, 34, 26, 0.55)),
+    url('https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?w=1600&q=80')
+      center/cover no-repeat;
+  color: #fffcf7;
+}
+
+.db-help-shell {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 40px 20px 80px;
+}
+
+.db-panel-card {
+  border-radius: 26px !important;
+  padding: 8px 8px 16px;
+  background: rgba(255, 252, 247, 0.96) !important;
+  border: 1px solid rgba(196, 154, 108, 0.18) !important;
+  box-shadow: 0 26px 80px rgba(26, 18, 12, 0.1) !important;
+}
+
+.db-terms {
+  padding: 20px 24px 8px;
+  line-height: 1.8;
+  color: rgba(44, 34, 26, 0.82);
+}
+
+.db-terms p {
+  margin-bottom: 14px;
+}

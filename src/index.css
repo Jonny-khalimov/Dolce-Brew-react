@@ -1,0 +1,48 @@
+:root {
+  --db-cream: #f6f1e8;
+  --db-cream-deep: #ebe3d6;
+  --db-espresso: #1a120c;
+  --db-mocha: #2c221a;
+  --db-caramel: #c49a6c;
+  --db-caramel-dark: #9a7149;
+  --db-latte: #e8dcc8;
+  --font-serif: 'Playfair Display', Georgia, serif;
+  --font-sans: 'Montserrat', system-ui, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--font-sans);
+  background: var(--db-cream);
+  color: var(--db-mocha);
+  -webkit-font-smoothing: antialiased;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+button {
+  font-family: inherit;
+}
