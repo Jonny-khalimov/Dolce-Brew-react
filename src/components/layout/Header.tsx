@@ -11,15 +11,29 @@ import {
   Typography,
 } from '@mui/material';
 import ShoppingBagOutlinedIcon from '@mui/icons-material/ShoppingBagOutlined';
+import LogoutRoundedIcon from '@mui/icons-material/LogoutRounded';
 import { NavLink, useHistory } from 'react-router-dom';
 import { useCart } from '../../CartContext';
 import { useMemo, useState } from 'react';
 import type { MouseEvent } from 'react';
+import { useAppDispatch, useAppSelector } from '../../hooks';
+import { retrieveAuthMember } from '../../app/screens/myPage/selector';
+import { setAuthMember } from '../../app/screens/myPage/slice';
+import { getImageUrl } from '../../lib/mappers';
+import { AuthModal } from '../auth/AuthModal';
+import MemberService from '../../services/MemberService';
 
 export function Header() {
   const { lines, totalItems, subtotal, setQuantity, removeProduct } = useCart();
   const history = useHistory();
+  const dispatch = useAppDispatch();
+  const authMember = useAppSelector(retrieveAuthMember);
   const [cartAnchor, setCartAnchor] = useState<HTMLElement | null>(null);
+  const [authOpen, setAuthOpen] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
+
+  const isAuthenticated = Boolean(authMember?._id);
+  const profileImage = getImageUrl(authMember?.memberImage);
 
   const formattedTotal = useMemo(
     () =>
@@ -35,6 +49,23 @@ export function Header() {
   };
 
   const closeCart = () => setCartAnchor(null);
+
+  const handleLogout = async () => {
+    setLoggingOut(true);
+    try {
+      await new MemberService().logout();
+    } catch (err) {
+      console.log(err);
+      localStorage.removeItem('memberData');
+      document.cookie = 'accessToken=; path=/; max-age=0';
+    } finally {
+      dispatch(setAuthMember(null));
+      setLoggingOut(false);
+      if (history.location.pathname === '/mypage' || history.location.pathname === '/orders') {
+        history.push('/');
+      }
+    }
+  };
 
   return (
     <header className="db-header">
@@ -65,13 +96,15 @@ export function Header() {
           >
             Orders
           </NavLink>
-          <NavLink
-            to="/mypage"
-            className="db-header__link"
-            activeClassName="db-header__link--active"
-          >
-            MyPage
-          </NavLink>
+          {isAuthenticated && (
+            <NavLink
+              to="/mypage"
+              className="db-header__link"
+              activeClassName="db-header__link--active"
+            >
+              MyPage
+            </NavLink>
+          )}
           <NavLink
             to="/help"
             className="db-header__link"
@@ -101,24 +134,75 @@ export function Header() {
               <ShoppingBagOutlinedIcon />
             </Badge>
           </IconButton>
-          <IconButton
-            component={NavLink}
-            to="/mypage"
-            aria-label="Profile"
-            sx={{ p: 0.5 }}
-          >
-            <Avatar
-              alt="Profile"
-              src="https://images.unsplash.com/photo-1531427186611-ecfd6d936c79?w=120&q=80"
+          {isAuthenticated ? (
+            <>
+              <IconButton
+                component={NavLink}
+                to="/mypage"
+                aria-label="Profile"
+                sx={{ p: 0.5 }}
+              >
+                <Avatar
+                  alt={authMember?.memberNick ?? 'Profile'}
+                  src={profileImage}
+                  sx={{
+                    width: 36,
+                    height: 36,
+                    border: '2px solid rgba(196,154,108,0.7)',
+                  }}
+                />
+              </IconButton>
+              <Button
+                variant="outlined"
+                size="small"
+                onClick={handleLogout}
+                disabled={loggingOut}
+                startIcon={<LogoutRoundedIcon sx={{ fontSize: 18 }} />}
+                sx={{
+                  ml: 0.5,
+                  borderRadius: 999,
+                  borderColor: 'rgba(196,154,108,0.65)',
+                  color: 'rgba(255,252,247,0.95)',
+                  fontWeight: 700,
+                  letterSpacing: '0.04em',
+                  textTransform: 'none',
+                  whiteSpace: 'nowrap',
+                  '&:hover': {
+                    borderColor: 'secondary.main',
+                    backgroundColor: 'rgba(196,154,108,0.12)',
+                  },
+                }}
+              >
+                {loggingOut ? 'Logging out…' : 'Logout'}
+              </Button>
+            </>
+          ) : (
+            <Button
+              variant="outlined"
+              size="small"
+              onClick={() => setAuthOpen(true)}
               sx={{
-                width: 36,
-                height: 36,
-                border: '2px solid rgba(196,154,108,0.7)',
+                ml: 0.5,
+                borderRadius: 999,
+                borderColor: 'rgba(196,154,108,0.65)',
+                color: 'rgba(255,252,247,0.95)',
+                fontWeight: 700,
+                letterSpacing: '0.04em',
+                textTransform: 'none',
+                whiteSpace: 'nowrap',
+                '&:hover': {
+                  borderColor: 'secondary.main',
+                  backgroundColor: 'rgba(196,154,108,0.12)',
+                },
               }}
-            />
-          </IconButton>
+            >
+              Login / Sign up
+            </Button>
+          )}
         </Box>
       </div>
+
+      <AuthModal open={authOpen} onClose={() => setAuthOpen(false)} />
 
       <Popover
         open={Boolean(cartAnchor)}

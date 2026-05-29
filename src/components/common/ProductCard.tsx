@@ -10,6 +10,10 @@ import {
 import LocationOnOutlinedIcon from '@mui/icons-material/LocationOnOutlined';
 import FavoriteBorderRoundedIcon from '@mui/icons-material/FavoriteBorderRounded';
 import AddRoundedIcon from '@mui/icons-material/AddRounded';
+import ChevronLeftRoundedIcon from '@mui/icons-material/ChevronLeftRounded';
+import ChevronRightRoundedIcon from '@mui/icons-material/ChevronRightRounded';
+import { useEffect, useMemo, useState } from 'react';
+import type { MouseEvent } from 'react';
 import type { Product } from '../../data/products';
 
 type Variant = 'menu' | 'hero';
@@ -28,6 +32,26 @@ export function ProductCard({
   locationLabel = 'Dolce Brew Lab',
 }: Props) {
   const isOverlay = variant === 'hero';
+  const images = useMemo(
+    () => (product.images?.length ? product.images : [product.image]),
+    [product.image, product.images],
+  );
+  const [activeIndex, setActiveIndex] = useState(0);
+  const hasMultipleImages = images.length > 1;
+
+  useEffect(() => {
+    setActiveIndex(0);
+  }, [product.id, images.length]);
+
+  const showPrev = (e: MouseEvent<HTMLButtonElement>) => {
+    e.stopPropagation();
+    setActiveIndex((prev) => (prev === 0 ? images.length - 1 : prev - 1));
+  };
+
+  const showNext = (e: MouseEvent<HTMLButtonElement>) => {
+    e.stopPropagation();
+    setActiveIndex((prev) => (prev === images.length - 1 ? 0 : prev + 1));
+  };
 
   return (
     <Card
@@ -37,10 +61,40 @@ export function ProductCard({
       <Box className="db-product-card__image-wrap">
         <img
           className="db-product-card__image"
-          src={product.image}
-          alt=""
+          src={images[activeIndex]}
+          alt={product.name}
           loading="lazy"
         />
+        {hasMultipleImages && (
+          <div className="db-product-card__carousel-controls">
+            <IconButton
+              className="db-product-card__carousel-btn db-product-card__carousel-btn--prev"
+              size="small"
+              onClick={showPrev}
+              aria-label="Previous image"
+            >
+              <ChevronLeftRoundedIcon fontSize="small" />
+            </IconButton>
+            <IconButton
+              className="db-product-card__carousel-btn db-product-card__carousel-btn--next"
+              size="small"
+              onClick={showNext}
+              aria-label="Next image"
+            >
+              <ChevronRightRoundedIcon fontSize="small" />
+            </IconButton>
+            <div className="db-product-card__carousel-dots" aria-hidden>
+              {images.map((_, index) => (
+                <span
+                  key={index}
+                  className={`db-product-card__carousel-dot${
+                    index === activeIndex ? ' db-product-card__carousel-dot--active' : ''
+                  }`}
+                />
+              ))}
+            </div>
+          </div>
+        )}
         <div className="db-product-card__gradient" aria-hidden />
         {product.tag && (
           <Chip

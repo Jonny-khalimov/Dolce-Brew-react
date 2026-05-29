@@ -1,35 +1,44 @@
-
 export enum ProductSize {
-    SMALL = "SMALL",
-    NORMAL = "NORMAL",
-    LARGE = "LARGE",
-    SET = "SET",
-
-
+  REGULAR = 'REGULAR',
+  LARGE = 'LARGE',
+  EXTRA_LARGE = 'EXTRA_LARGE',
+  SET = 'SET',
+  SCOOP = 'SCOOP',
 }
-
 
 export enum ProductVolume {
-    HALF = 0.5,
-    ONE = 1,
-    ONE_POINT_TWO = 1.2,
-    ONE_POINT_FIVE = 1.5,
-    TWO = 2,
+  REGULAR = 450,
+  LARGE = 600,
+  EXTRA_LARGE = 1,
+  SCOOP = 80,
 }
-
 
 export enum ProductStatus {
-    PAUSE = "PAUSE",
-    PROCESS = "PROCESS",
-    DELETE = "DELETE",
+  PAUSE = 'PAUSE',
+  PROCESS = 'PROCESS',
+  DELETE = 'DELETE',
 }
 
-
 export enum ProductCollection {
-    DISH = "DISH",
-    SALAD = "SALAD",
-    DESSERT = "DESSERT",
-    DRINK = "DRINK",
-    OTHER = "OTHER",
+  COFFEE = 'COFFEE',
+  NON_COFFEE = 'NON_COFFEE',
+  TEA = 'TEA',
+  ADE = 'ADE',
+  SMOOTHIE = 'SMOOTHIE',
+  DESSERT = 'DESSERT',
+  OTHER = 'OTHER',
+  SIGNATURE = 'SIGNATURE',
+}
 
+export enum ProductCategory {
+  COFFEE = 'COFFEE',
+  JUICE = 'JUICE',
+  NON_COFFEE = 'NON_COFFEE',
+  SMOOTHIE = 'SMOOTHIE',
+  DESSERTS = 'DESSERTS',
+}
+
+export enum ProductTemperature {
+  HOT = 'HOT',
+  ICE = 'ICE',
 }

@@ -1,4 +1,4 @@
-import './MyPage.css';
+import './myPage.css';
 import {
   Avatar,
   Box,
@@ -9,10 +9,48 @@ import {
   Typography,
 } from '@mui/material';
 import CloudUploadOutlinedIcon from '@mui/icons-material/CloudUploadOutlined';
-import { ProfileCard } from '../../components/common/ProfileCard';
-import { profileUser } from '../../data/users';
+import { useEffect } from 'react';
+import { ProfileCard } from '../../../components/common/ProfileCard';
+import { useAppDispatch, useAppSelector } from '../../../hooks';
+import { setAuthMember } from './slice';
+import { retrieveAuthMember } from './selector';
+import { mapBackendMember } from '../../../lib/mappers';
+import { Member } from '../../../types/member';
+import MemberService from '../../../services/MemberService';
 
-export function MyPage() {
+export default function MyPage() {
+  const dispatch = useAppDispatch();
+  const authMember = useAppSelector(retrieveAuthMember);
+
+  useEffect(() => {
+    const memberService = new MemberService();
+
+    memberService
+      .getMemberDetail()
+      .then((data) => dispatch(setAuthMember(data)))
+      .catch(() => {
+        const stored = localStorage.getItem('memberData');
+        if (!stored) return;
+        try {
+          dispatch(setAuthMember(JSON.parse(stored) as Member));
+        } catch (err) {
+          console.log(err);
+        }
+      });
+  }, [dispatch]);
+
+  const profileUser = authMember
+    ? mapBackendMember(authMember)
+    : {
+        id: 'guest',
+        name: 'Guest',
+        role: 'USER',
+        location: '',
+        avatar:
+          'https://images.unsplash.com/photo-1531427186611-ecfd6d936c79?w=200&q=80',
+        bio: '',
+      };
+
   return (
     <Box>
       <section className="db-mypage-hero">
@@ -55,7 +93,7 @@ export function MyPage() {
           <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
             <TextField
               label="Phone"
-              defaultValue="+82 010 3322 1188"
+              defaultValue={authMember?.memberPhone ?? ''}
               fullWidth
               margin="normal"
             />

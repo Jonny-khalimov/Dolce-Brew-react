@@ -5,6 +5,7 @@ export type Product = {
   price: number;
   category: string;
   image: string;
+  images?: string[];
   tag?: string;
 };
 

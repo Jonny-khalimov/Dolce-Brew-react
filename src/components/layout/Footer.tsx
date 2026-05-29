@@ -51,7 +51,7 @@ export function Footer() {
               fontSize="small"
               sx={{ color: 'secondary.main', mt: '2px' }}
             />
-            <span>118 Roastman Alley, Atelier District</span>
+            <span>South Korea, Jeonju — Jeonbuk National University</span>
           </div>
           <div className="db-footer__contact-row">
             <PhoneOutlinedIcon

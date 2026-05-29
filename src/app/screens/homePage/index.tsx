@@ -1,19 +1,24 @@
-import './Home.css';
+import './homePage.css';
 import { Box, Button, IconButton, Stack, Typography } from '@mui/material';
 import ArrowBackIosNewRoundedIcon from '@mui/icons-material/ArrowBackIosNewRounded';
 import ArrowForwardIosRoundedIcon from '@mui/icons-material/ArrowForwardIosRounded';
-import { ProductCard } from '../../components/common/ProductCard';
-import { EventCard } from '../../components/common/EventCard';
-import { UserCard } from '../../components/common/UserCard';
-import { products } from '../../data/products';
-import { events } from '../../data/events';
-import { activeUsers } from '../../data/users';
-import { useCart } from '../../CartContext';
-import { useRef } from 'react';
+import { ProductCard } from '../../../components/common/ProductCard';
+import { EventCard } from '../../../components/common/EventCard';
+import { UserCard } from '../../../components/common/UserCard';
+import { events } from '../../../data/events';
+import { useCart } from '../../../CartContext';
+import { useEffect, useRef } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
-
-const popular = products.slice(0, 4);
-const fresh = products.slice(4, 8);
+import { useAppDispatch, useAppSelector } from '../../../hooks';
+import ProductService from '../../../services/ProductService';
+import MemberService from '../../../services/MemberService';
+import { setNewDishes, setPopularDishes, setTopUsers } from './slice';
+import {
+  retrieveNewDishes,
+  retrievePopularDishes,
+  retrieveTopUsers,
+} from './selector';
+import { mapBackendMember, mapBackendProduct } from '../../../lib/mappers';
 
 const origins = [
   {
@@ -38,9 +43,46 @@ const origins = [
   },
 ];
 
-export function Home() {
+export default function HomePage() {
   const { addProduct } = useCart();
   const scrollRef = useRef<HTMLDivElement>(null);
+  const dispatch = useAppDispatch();
+
+  const popularDishes = useAppSelector(retrievePopularDishes);
+  const newDishes = useAppSelector(retrieveNewDishes);
+  const topUsers = useAppSelector(retrieveTopUsers);
+
+  const popular = popularDishes.map(mapBackendProduct);
+  const fresh = newDishes.map(mapBackendProduct);
+  const activeUsers = topUsers.map(mapBackendMember);
+
+  useEffect(() => {
+    const product = new ProductService();
+
+    product
+      .getProducts({
+        page: 1,
+        limit: 4,
+        order: 'productViews',
+      })
+      .then((data) => dispatch(setPopularDishes(data)))
+      .catch((err) => console.log(err));
+
+    product
+      .getProducts({
+        page: 1,
+        limit: 4,
+        order: 'createdAt',
+      })
+      .then((data) => dispatch(setNewDishes(data)))
+      .catch((err) => console.log(err));
+
+    const member = new MemberService();
+    member
+      .getTopUsers()
+      .then((data) => dispatch(setTopUsers(data)))
+      .catch((err) => console.log(err));
+  }, [dispatch]);
 
   const scrollEvents = (dir: 'left' | 'right') => {
     const el = scrollRef.current;
@@ -115,14 +157,18 @@ export function Home() {
           gridTemplateColumns={{ xs: '1fr', sm: '1fr 1fr', lg: 'repeat(4, 1fr)' }}
           gap={3}
         >
-          {popular.map((p) => (
-            <ProductCard
-              key={p.id}
-              product={p}
-              variant="hero"
-              locationLabel="Dolce Brew — Atelier Hall"
-            />
-          ))}
+          {popular.length === 0 ? (
+            <Typography color="text.secondary">No popular pours yet.</Typography>
+          ) : (
+            popular.map((p) => (
+              <ProductCard
+                key={p.id}
+                product={p}
+                variant="hero"
+                locationLabel="Dolce Brew — Atelier Hall"
+              />
+            ))
+          )}
         </Box>
       </section>
 
@@ -137,9 +183,13 @@ export function Home() {
           gridTemplateColumns={{ xs: '1fr', sm: '1fr 1fr', lg: 'repeat(4, 1fr)' }}
           gap={3}
         >
-          {fresh.map((p) => (
-            <ProductCard key={p.id} product={p} onAdd={addProduct} />
-          ))}
+          {fresh.length === 0 ? (
+            <Typography color="text.secondary">No fresh menu items yet.</Typography>
+          ) : (
+            fresh.map((p) => (
+              <ProductCard key={p.id} product={p} onAdd={addProduct} />
+            ))
+          )}
         </Box>
       </section>
 
@@ -154,9 +204,13 @@ export function Home() {
           justifyContent="space-between"
           alignItems={{ xs: 'center', sm: 'stretch' }}
         >
-          {activeUsers.map((u) => (
-            <UserCard key={u.id} user={u} />
-          ))}
+          {activeUsers.length === 0 ? (
+            <Typography color="text.secondary">No active brewers yet.</Typography>
+          ) : (
+            activeUsers.map((u) => (
+              <UserCard key={u.id} user={u} />
+            ))
+          )}
         </Stack>
       </section>
 

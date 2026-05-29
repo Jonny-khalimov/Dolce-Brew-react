@@ -7,6 +7,7 @@ export interface AppRootState {
     homePage: HomePageState;
     productsPage:ProductsPageState
     ordersPage:OrdersPageState;
+    myPage: MyPageState;
 }
 /** HOMEPAGE **/
 export interface HomePageState{
@@ -17,9 +18,9 @@ export interface HomePageState{
 
 /** PRODUCTS PAGE **/
 export interface ProductsPageState {
-    restaurant:Member | null;
-    chosenProduct:Product | null;
-    products:Product[];
+    coffeeShop: Member | null;
+    chosenProduct: Product | null;
+    products: Product[];
 }
 
 /** ORDERS PAGE **/
@@ -27,4 +28,9 @@ export interface ProductsPageState {
         pausedOrders:Order[];
         processOrders:Order[];
         finishedOrders:Order[];
+}
+
+/** MY PAGE **/
+export interface MyPageState {
+    authMember: Member | null;
 }
