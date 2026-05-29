@@ -13,6 +13,7 @@ import {
 import LocationOnOutlinedIcon from '@mui/icons-material/LocationOnOutlined';
 import { useEffect, useMemo, useState } from 'react';
 import type { SyntheticEvent } from 'react';
+import { useLocation } from 'react-router-dom';
 import { OrderCard } from '../../../components/common/OrderCard';
 import type { OrderStatus } from '../../../data/orders';
 import { useAppDispatch, useAppSelector } from '../../../hooks';
@@ -43,6 +44,7 @@ const statusTab: { label: string; value: OrderStatus }[] = [
 export default function OrdersPage() {
   const [tab, setTab] = useState<OrderStatus>('paused');
   const dispatch = useAppDispatch();
+  const location = useLocation<{ tab?: OrderStatus }>();
 
   const pausedOrders = useAppSelector(retrievePausedOrders);
   const processOrders = useAppSelector(retrieveProcessOrders);
@@ -64,6 +66,12 @@ export default function OrdersPage() {
         }
       });
   }, [dispatch]);
+
+  useEffect(() => {
+    if (location.state?.tab) {
+      setTab(location.state.tab);
+    }
+  }, [location]);
 
   useEffect(() => {
     const order = new OrderService();
@@ -107,13 +115,6 @@ export default function OrdersPage() {
         <Typography variant="overline" sx={{ opacity: 0.75, letterSpacing: '0.3em' }}>
           Fulfillment
         </Typography>
-        <Typography variant="h3" sx={{ fontFamily: 'inherit', mt: 1 }}>
-          Orders in three acts — paused, process, applause.
-        </Typography>
-        <Typography sx={{ maxWidth: 560, mt: 2, opacity: 0.85, lineHeight: 1.7 }}>
-          Mock logistics for Dolce Brew riders. Cards breathe with glassy white
-          space while the header stays cinematic.
-        </Typography>
       </section>
 
       <div className="db-orders-shell">
@@ -137,9 +138,15 @@ export default function OrdersPage() {
             ))}
           </Tabs>
           <Stack spacing={3}>
-            {visible.map((order) => (
-              <OrderCard key={order.id} order={order} />
-            ))}
+            {visible.length === 0 ? (
+              <Typography color="text.secondary">
+                No {tab} orders yet — add items to your basket and tap Order.
+              </Typography>
+            ) : (
+              visible.map((order) => (
+                <OrderCard key={order.id} order={order} />
+              ))
+            )}
           </Stack>
         </Box>
 

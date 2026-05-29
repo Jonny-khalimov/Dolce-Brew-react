@@ -19,18 +19,25 @@ import type { MouseEvent } from 'react';
 import { useAppDispatch, useAppSelector } from '../../hooks';
 import { retrieveAuthMember } from '../../app/screens/myPage/selector';
 import { setAuthMember } from '../../app/screens/myPage/slice';
+import { setPausedOrders } from '../../app/screens/ordersPage/slice';
 import { getImageUrl } from '../../lib/mappers';
 import { AuthModal } from '../auth/AuthModal';
 import MemberService from '../../services/MemberService';
+import OrderService from '../../services/OrderService';
+import { OrderStatus as BackendOrderStatus } from '../../enums/order.enum';
+import { CartItem } from '../../types/search';
+import type { OrderStatus } from '../../data/orders';
 
 export function Header() {
-  const { lines, totalItems, subtotal, setQuantity, removeProduct } = useCart();
+  const { lines, totalItems, subtotal, setQuantity, removeProduct, clearCart } =
+    useCart();
   const history = useHistory();
   const dispatch = useAppDispatch();
   const authMember = useAppSelector(retrieveAuthMember);
   const [cartAnchor, setCartAnchor] = useState<HTMLElement | null>(null);
   const [authOpen, setAuthOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
+  const [placingOrder, setPlacingOrder] = useState(false);
 
   const isAuthenticated = Boolean(authMember?._id);
   const profileImage = getImageUrl(authMember?.memberImage);
@@ -49,6 +56,45 @@ export function Header() {
   };
 
   const closeCart = () => setCartAnchor(null);
+
+  const handleProceedOrder = async () => {
+    if (lines.length === 0) return;
+
+    if (!isAuthenticated) {
+      closeCart();
+      setAuthOpen(true);
+      return;
+    }
+
+    setPlacingOrder(true);
+    try {
+      const cartItems: CartItem[] = lines.map((line) => ({
+        _id: line.product.id,
+        quantity: line.quantity,
+        name: line.product.name,
+        price: line.product.price,
+        image: line.product.image,
+      }));
+
+      const orderService = new OrderService();
+      await orderService.createOrder(cartItems);
+
+      const pausedOrders = await orderService.getMyOrders({
+        page: 1,
+        limit: 20,
+        orderStatus: BackendOrderStatus.PAUSE,
+      });
+      dispatch(setPausedOrders(pausedOrders));
+
+      clearCart();
+      closeCart();
+      history.push('/orders', { tab: 'paused' as OrderStatus });
+    } catch (err) {
+      console.log(err);
+    } finally {
+      setPlacingOrder(false);
+    }
+  };
 
   const handleLogout = async () => {
     setLoggingOut(true);
@@ -304,13 +350,10 @@ export function Header() {
           <Button
             variant="contained"
             color="secondary"
-            disabled={lines.length === 0}
-            onClick={() => {
-              closeCart();
-              history.push('/products');
-            }}
+            disabled={lines.length === 0 || placingOrder}
+            onClick={handleProceedOrder}
           >
-            View menu
+            {placingOrder ? 'Ordering…' : 'Order'}
           </Button>
         </Stack>
       </Popover>
