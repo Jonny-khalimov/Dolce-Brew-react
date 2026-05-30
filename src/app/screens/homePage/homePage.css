@@ -132,17 +132,20 @@
 }
 
 .db-atmosphere {
-  height: min(480px, 60vw);
-  border-radius: 32px;
-  margin: 0 20px 72px;
-  max-width: 1160px;
-  margin-left: auto;
-  margin-right: auto;
-  background:
-    linear-gradient(90deg, rgba(12, 9, 7, 0.55), transparent),
-    url('https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?w=1600&q=80')
-      center/cover no-repeat;
-  box-shadow: 0 30px 90px rgba(26, 18, 12, 0.2);
+  position: relative;
+  width: 100%;
+  height: min(520px, 56vw);
+  overflow: hidden;
+  margin-bottom: 72px;
+  background: #120c09;
+}
+
+.db-atmosphere__video {
+  width: 100%;
+  max-width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
 .db-events-row {

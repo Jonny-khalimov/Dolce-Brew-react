@@ -6,19 +6,18 @@ import { ProductCard } from '../../../components/common/ProductCard';
 import { EventCard } from '../../../components/common/EventCard';
 import { UserCard } from '../../../components/common/UserCard';
 import { events } from '../../../data/events';
+import { activeUsers } from '../../../data/users';
 import { useCart } from '../../../CartContext';
 import { useEffect, useRef } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '../../../hooks';
 import ProductService from '../../../services/ProductService';
-import MemberService from '../../../services/MemberService';
-import { setNewDishes, setPopularDishes, setTopUsers } from './slice';
+import { setNewDishes, setPopularDishes } from './slice';
 import {
   retrieveNewDishes,
   retrievePopularDishes,
-  retrieveTopUsers,
 } from './selector';
-import { mapBackendMember, mapBackendProduct } from '../../../lib/mappers';
+import { mapBackendProduct } from '../../../lib/mappers';
 
 const origins = [
   {
@@ -46,15 +45,14 @@ const origins = [
 export default function HomePage() {
   const { addProduct } = useCart();
   const scrollRef = useRef<HTMLDivElement>(null);
+  const atmosphereVideoRef = useRef<HTMLVideoElement>(null);
   const dispatch = useAppDispatch();
 
   const popularDishes = useAppSelector(retrievePopularDishes);
   const newDishes = useAppSelector(retrieveNewDishes);
-  const topUsers = useAppSelector(retrieveTopUsers);
 
   const popular = popularDishes.map(mapBackendProduct);
   const fresh = newDishes.map(mapBackendProduct);
-  const activeUsers = topUsers.map(mapBackendMember);
 
   useEffect(() => {
     const product = new ProductService();
@@ -76,13 +74,13 @@ export default function HomePage() {
       })
       .then((data) => dispatch(setNewDishes(data)))
       .catch((err) => console.log(err));
-
-    const member = new MemberService();
-    member
-      .getTopUsers()
-      .then((data) => dispatch(setTopUsers(data)))
-      .catch((err) => console.log(err));
   }, [dispatch]);
+
+  useEffect(() => {
+    const video = atmosphereVideoRef.current;
+    if (!video) return;
+    video.play().catch(() => {});
+  }, []);
 
   const scrollEvents = (dir: 'left' | 'right') => {
     const el = scrollRef.current;
@@ -193,7 +191,19 @@ export default function HomePage() {
         </Box>
       </section>
 
-      <div className="db-atmosphere" aria-hidden />
+      <div className="db-atmosphere" aria-hidden>
+        <video
+          ref={atmosphereVideoRef}
+          className="db-atmosphere__video"
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="auto"
+        >
+          <source src="/videos/coffee-atmosphere.mp4" type="video/mp4" />
+        </video>
+      </div>
 
       <section className="db-section">
         <div className="db-section__kicker">Community</div>
