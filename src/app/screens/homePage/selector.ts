@@ -5,12 +5,13 @@ const selectHomePage = (state: AppRootState) => state.homePage;
 
 export const retrievePopularDishes = createSelector(
   selectHomePage,
-  (homePage) => homePage.popularDishes,
+  (homePage) =>
+    Array.isArray(homePage.popularDishes) ? homePage.popularDishes : [],
 );
 
 export const retrieveNewDishes = createSelector(
   selectHomePage,
-  (homePage) => homePage.newDishes,
+  (homePage) => (Array.isArray(homePage.newDishes) ? homePage.newDishes : []),
 );
 
 export const retrieveTopUsers = createSelector(

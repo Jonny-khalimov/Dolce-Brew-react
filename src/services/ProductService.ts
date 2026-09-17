@@ -1,4 +1,5 @@
 import api from '../lib/api';
+import { extractProductList } from '../lib/productList';
 import { Product, ProductInquiry } from '../types/product';
 
 class ProductService {
@@ -10,10 +11,10 @@ class ProductService {
       }
       if (input.search) url += `&search=${input.search}`;
 
-      const result = await api.get(url);
+      const result = await api.get<Product[]>(url);
       console.log('getProducts:', result);
 
-      return result.data;
+      return extractProductList(result.data);
     } catch (err) {
       console.log('Error, getProducts:', err);
       throw err;

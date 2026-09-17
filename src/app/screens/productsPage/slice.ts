@@ -1,4 +1,6 @@
-import { createSlice } from '@reduxjs/toolkit';
+import { createSlice, PayloadAction } from '@reduxjs/toolkit';
+import { extractProductList } from '../../../lib/productList';
+import { Product } from '../../../types/product';
 import { ProductsPageState } from '../../../types/screen';
 
 const initialState: ProductsPageState = {
@@ -14,11 +16,11 @@ const productsPageSlice = createSlice({
     setCoffeeShop: (state, action) => {
       state.coffeeShop = action.payload;
     },
-    setChosenProduct: (state, action) => {
+    setChosenProduct: (state, action: PayloadAction<Product | null>) => {
       state.chosenProduct = action.payload;
     },
-    setProducts: (state, action) => {
-      state.products = action.payload;
+    setProducts: (state, action: PayloadAction<unknown>) => {
+      state.products = extractProductList(action.payload);
     },
   },
 });

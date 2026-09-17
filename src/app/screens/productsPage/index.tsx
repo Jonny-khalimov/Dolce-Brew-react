@@ -85,7 +85,11 @@ function getProductPrice(product: { productSizes?: { price: number }[] }): numbe
 export default function ProductsPage() {
   const { addProduct } = useCart();
   const dispatch = useAppDispatch();
-  const { products } = useAppSelector(productsRetriever);
+  const { products: selectedProducts } = useAppSelector(productsRetriever);
+  const products = useMemo(
+    () => (Array.isArray(selectedProducts) ? selectedProducts : []),
+    [selectedProducts],
+  );
   const gridRef = useRef<HTMLDivElement>(null);
   const skipInitialScroll = useRef(true);
 
@@ -94,6 +98,7 @@ export default function ProductsPage() {
   const [sortOrder, setSortOrder] = useState<ProductSort>('new');
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(false);
+  const [fetchError, setFetchError] = useState<string | null>(null);
 
   const [productSearch, setProductSearch] = useState<ProductInquiry>({
     page: 1,
@@ -113,6 +118,7 @@ export default function ProductsPage() {
   useEffect(() => {
     let active = true;
     setLoading(true);
+    setFetchError(null);
 
     const product = new ProductService();
     product
@@ -120,7 +126,12 @@ export default function ProductsPage() {
       .then((data) => {
         if (active) dispatch(setProducts(data));
       })
-      .catch((err) => console.log(err))
+      .catch((err) => {
+        console.log(err);
+        if (active) {
+          setFetchError('Could not load the menu. Please try again.');
+        }
+      })
       .finally(() => {
         if (active) setLoading(false);
       });
@@ -245,16 +256,26 @@ export default function ProductsPage() {
             </Stack>
           </div>
 
+          {fetchError && (
+            <Typography color="error" mb={2}>
+              {fetchError}
+            </Typography>
+          )}
+
           <div
             className="db-products-grid"
             style={{ opacity: loading ? 0.72 : 1, transition: 'opacity 0.15s ease' }}
           >
-            {pageItems.map((p) => (
-              <ProductCard key={p.id} product={p} onAdd={addProduct} />
-            ))}
+            {loading ? (
+              <Typography color="text.secondary">Loading menu…</Typography>
+            ) : (
+              pageItems.map((p) => (
+                <ProductCard key={p.id} product={p} onAdd={addProduct} />
+              ))
+            )}
           </div>
 
-          {filtered.length === 0 && !loading && (
+          {filtered.length === 0 && !loading && !fetchError && (
             <Typography color="text.secondary" mt={3}>
               No drinks match that spell — widen your search.
             </Typography>

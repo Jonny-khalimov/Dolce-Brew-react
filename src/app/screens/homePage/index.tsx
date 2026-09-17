@@ -8,7 +8,7 @@ import { UserCard } from '../../../components/common/UserCard';
 import { events } from '../../../data/events';
 import { activeUsers } from '../../../data/users';
 import { useCart } from '../../../CartContext';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '../../../hooks';
 import ProductService from '../../../services/ProductService';
@@ -50,30 +50,63 @@ export default function HomePage() {
 
   const popularDishes = useAppSelector(retrievePopularDishes);
   const newDishes = useAppSelector(retrieveNewDishes);
+  const [loadingPopular, setLoadingPopular] = useState(true);
+  const [loadingFresh, setLoadingFresh] = useState(true);
+  const [fetchError, setFetchError] = useState<string | null>(null);
 
-  const popular = popularDishes.map(mapBackendProduct);
-  const fresh = newDishes.map(mapBackendProduct);
+  const safePopularDishes = Array.isArray(popularDishes) ? popularDishes : [];
+  const safeNewDishes = Array.isArray(newDishes) ? newDishes : [];
+
+  const popular = safePopularDishes.map(mapBackendProduct);
+  const fresh = safeNewDishes.map(mapBackendProduct);
 
   useEffect(() => {
+    let active = true;
     const product = new ProductService();
 
+    setLoadingPopular(true);
     product
       .getProducts({
         page: 1,
         limit: 4,
         order: 'productViews',
       })
-      .then((data) => dispatch(setPopularDishes(data)))
-      .catch((err) => console.log(err));
+      .then((data) => {
+        if (active) dispatch(setPopularDishes(data));
+      })
+      .catch((err) => {
+        console.log(err);
+        if (active) {
+          setFetchError('Could not load popular pours. Please try again.');
+        }
+      })
+      .finally(() => {
+        if (active) setLoadingPopular(false);
+      });
 
+    setLoadingFresh(true);
     product
       .getProducts({
         page: 1,
         limit: 4,
         order: 'createdAt',
       })
-      .then((data) => dispatch(setNewDishes(data)))
-      .catch((err) => console.log(err));
+      .then((data) => {
+        if (active) dispatch(setNewDishes(data));
+      })
+      .catch((err) => {
+        console.log(err);
+        if (active) {
+          setFetchError('Could not load fresh menu items. Please try again.');
+        }
+      })
+      .finally(() => {
+        if (active) setLoadingFresh(false);
+      });
+
+    return () => {
+      active = false;
+    };
   }, [dispatch]);
 
   useEffect(() => {
@@ -150,12 +183,20 @@ export default function HomePage() {
           Vertical cards with gradient whispers — the mood of our house before
           dawn service.
         </Typography>
+        {fetchError && (
+          <Typography color="error" mb={2}>
+            {fetchError}
+          </Typography>
+        )}
         <Box
           display="grid"
           gridTemplateColumns={{ xs: '1fr', sm: '1fr 1fr', lg: 'repeat(4, 1fr)' }}
           gap={3}
+          sx={{ opacity: loadingPopular ? 0.72 : 1, transition: 'opacity 0.15s ease' }}
         >
-          {popular.length === 0 ? (
+          {loadingPopular ? (
+            <Typography color="text.secondary">Loading popular pours…</Typography>
+          ) : popular.length === 0 ? (
             <Typography color="text.secondary">No popular pours yet.</Typography>
           ) : (
             popular.map((p) => (
@@ -180,8 +221,11 @@ export default function HomePage() {
           display="grid"
           gridTemplateColumns={{ xs: '1fr', sm: '1fr 1fr', lg: 'repeat(4, 1fr)' }}
           gap={3}
+          sx={{ opacity: loadingFresh ? 0.72 : 1, transition: 'opacity 0.15s ease' }}
         >
-          {fresh.length === 0 ? (
+          {loadingFresh ? (
+            <Typography color="text.secondary">Loading fresh menu…</Typography>
+          ) : fresh.length === 0 ? (
             <Typography color="text.secondary">No fresh menu items yet.</Typography>
           ) : (
             fresh.map((p) => (

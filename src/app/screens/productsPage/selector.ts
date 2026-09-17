@@ -15,5 +15,6 @@ export const retrieveChosenProduct = createSelector(
 
 export const retrieveProducts = createSelector(
   selectProductsPage,
-  (productsPage) => productsPage.products,
+  (productsPage) =>
+    Array.isArray(productsPage.products) ? productsPage.products : [],
 );

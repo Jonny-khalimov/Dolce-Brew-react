@@ -1,4 +1,6 @@
-import { createSlice } from '@reduxjs/toolkit';
+import { createSlice, PayloadAction } from '@reduxjs/toolkit';
+import { extractProductList } from '../../../lib/productList';
+import { Member } from '../../../types/member';
 import { HomePageState } from '../../../types/screen';
 
 const initialState: HomePageState = {
@@ -11,14 +13,14 @@ const homePageSlice = createSlice({
   name: 'homePage',
   initialState,
   reducers: {
-    setPopularDishes: (state, action) => {
-      state.popularDishes = action.payload;
+    setPopularDishes: (state, action: PayloadAction<unknown>) => {
+      state.popularDishes = extractProductList(action.payload);
     },
-    setNewDishes: (state, action) => {
-      state.newDishes = action.payload;
+    setNewDishes: (state, action: PayloadAction<unknown>) => {
+      state.newDishes = extractProductList(action.payload);
     },
-    setTopUsers: (state, action) => {
-      state.topUsers = action.payload;
+    setTopUsers: (state, action: PayloadAction<Member[]>) => {
+      state.topUsers = Array.isArray(action.payload) ? action.payload : [];
     },
   },
 });
