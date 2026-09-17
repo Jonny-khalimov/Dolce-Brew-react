@@ -1,10 +1,6 @@
 import api from '../lib/api';
+import { extractMemberList } from '../lib/apiResponse';
 import { LoginInput, Member, MemberInput, MemberUpdateInput } from '../types/member';
-
-function persistAuthToken(token?: string) {
-  if (!token) return;
-  document.cookie = `accessToken=${token}; path=/; max-age=${6 * 3600}`;
-}
 
 class MemberService {
   public async getTopUsers(): Promise<Member[]> {
@@ -12,7 +8,7 @@ class MemberService {
       const result = await api.get('/member/top-users');
       console.log('getTopUsers:', result);
 
-      return result.data;
+      return extractMemberList(result.data);
     } catch (err) {
       console.log('Error, getTopUsers:', err);
       throw err;
@@ -51,7 +47,6 @@ class MemberService {
       console.log('signup:', result);
 
       const member: Member = result.data.member;
-      persistAuthToken(result.data.access_token);
       localStorage.setItem('memberData', JSON.stringify(member));
 
       return member;
@@ -67,7 +62,6 @@ class MemberService {
       console.log('login:', result);
 
       const member: Member = result.data.member;
-      persistAuthToken(result.data.access_token);
       localStorage.setItem('memberData', JSON.stringify(member));
 
       return member;
@@ -83,7 +77,6 @@ class MemberService {
       console.log('logout:', result);
 
       localStorage.removeItem('memberData');
-      document.cookie = 'accessToken=; path=/; max-age=0';
     } catch (err) {
       console.log('Error, logout:', err);
       throw err;

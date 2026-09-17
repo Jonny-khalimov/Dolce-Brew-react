@@ -1,5 +1,5 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { extractProductList } from '../../../lib/productList';
+import { extractMemberList, extractProductList } from '../../../lib/apiResponse';
 import { Member } from '../../../types/member';
 import { HomePageState } from '../../../types/screen';
 
@@ -19,8 +19,8 @@ const homePageSlice = createSlice({
     setNewDishes: (state, action: PayloadAction<unknown>) => {
       state.newDishes = extractProductList(action.payload);
     },
-    setTopUsers: (state, action: PayloadAction<Member[]>) => {
-      state.topUsers = Array.isArray(action.payload) ? action.payload : [];
+    setTopUsers: (state, action: PayloadAction<Member[] | unknown>) => {
+      state.topUsers = extractMemberList(action.payload);
     },
   },
 });

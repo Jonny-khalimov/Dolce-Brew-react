@@ -1,4 +1,5 @@
 import api from '../lib/api';
+import { extractOrderList } from '../lib/apiResponse';
 import { Order, OrderItemInput, OrderInquiry, OrderUpdateInput } from '../types/order';
 import { CartItem } from '../types/search';
 
@@ -27,7 +28,7 @@ class OrderService {
       const result = await api.get(`/order/all${query}`);
       console.log('getMyOrders:', result);
 
-      return result.data;
+      return extractOrderList(result.data);
     } catch (err) {
       console.log('Error, getMyOrders:', err);
       throw err;

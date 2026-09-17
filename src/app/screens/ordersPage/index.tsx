@@ -43,6 +43,7 @@ const statusTab: { label: string; value: OrderStatus }[] = [
 
 export default function OrdersPage() {
   const [tab, setTab] = useState<OrderStatus>('paused');
+  const [fetchError, setFetchError] = useState<string | null>(null);
   const dispatch = useAppDispatch();
   const location = useLocation<{ tab?: OrderStatus }>();
 
@@ -76,21 +77,31 @@ export default function OrdersPage() {
   useEffect(() => {
     const order = new OrderService();
     const inquiry = { page: 1, limit: 20 };
+    let active = true;
 
-    order
-      .getMyOrders({ ...inquiry, orderStatus: BackendOrderStatus.PAUSE })
-      .then((data) => dispatch(setPausedOrders(data)))
-      .catch((err) => console.log(err));
+    setFetchError(null);
 
-    order
-      .getMyOrders({ ...inquiry, orderStatus: BackendOrderStatus.PROCESS })
-      .then((data) => dispatch(setProcessOrders(data)))
-      .catch((err) => console.log(err));
+    Promise.all([
+      order.getMyOrders({ ...inquiry, orderStatus: BackendOrderStatus.PAUSE }),
+      order.getMyOrders({ ...inquiry, orderStatus: BackendOrderStatus.PROCESS }),
+      order.getMyOrders({ ...inquiry, orderStatus: BackendOrderStatus.FINISH }),
+    ])
+      .then(([paused, process, finished]) => {
+        if (!active) return;
+        dispatch(setPausedOrders(paused));
+        dispatch(setProcessOrders(process));
+        dispatch(setFinishedOrders(finished));
+      })
+      .catch((err) => {
+        console.log(err);
+        if (active) {
+          setFetchError('Could not load orders. Please sign in and try again.');
+        }
+      });
 
-    order
-      .getMyOrders({ ...inquiry, orderStatus: BackendOrderStatus.FINISH })
-      .then((data) => dispatch(setFinishedOrders(data)))
-      .catch((err) => console.log(err));
+    return () => {
+      active = false;
+    };
   }, [dispatch]);
 
   const handleChange = (_e: SyntheticEvent, v: OrderStatus) => setTab(v);
@@ -102,10 +113,10 @@ export default function OrdersPage() {
       ? processOrders
       : finishedOrders;
 
-  const visible = useMemo(
-    () => backendOrders.map((order) => mapBackendOrder(order, authMember)),
-    [authMember, backendOrders],
-  );
+  const visible = useMemo(() => {
+    const orders = Array.isArray(backendOrders) ? backendOrders : [];
+    return orders.map((order) => mapBackendOrder(order, authMember));
+  }, [authMember, backendOrders]);
 
   const sidebarOrder = visible[0];
 
@@ -138,6 +149,9 @@ export default function OrdersPage() {
             ))}
           </Tabs>
           <Stack spacing={3}>
+            {fetchError && (
+              <Typography color="error">{fetchError}</Typography>
+            )}
             {visible.length === 0 ? (
               <Typography color="text.secondary">
                 No {tab} orders yet — add items to your basket and tap Order.

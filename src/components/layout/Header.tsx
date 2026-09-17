@@ -103,7 +103,6 @@ export function Header() {
     } catch (err) {
       console.log(err);
       localStorage.removeItem('memberData');
-      document.cookie = 'accessToken=; path=/; max-age=0';
     } finally {
       dispatch(setAuthMember(null));
       setLoggingOut(false);
