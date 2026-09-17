@@ -21,8 +21,7 @@ export const events: BrewEvent[] = [
     id: 'e2',
     title: 'Midnight Latte Art Lab',
     subtitle: 'Workshop',
-    image:
-      'https://images.unsplash.com/photo-1461022894903-526ffb3432d1?w=900&q=80',
+    image: '/images/midnight-latte-art-lab.jpg',
     time: 'Sat · 6:00 PM',
     place: 'Studio North',
   },
